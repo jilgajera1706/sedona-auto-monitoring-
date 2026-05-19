@@ -1,0 +1,9 @@
+{
+  "scripts": {
+    "start": "node crons/sedona-auto-monitoring.js"
+  },
+  "dependencies": {
+    "axios": "^1.15.0",
+    "mssql": "^12.3.0"
+  }
+}
