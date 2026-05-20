@@ -1,0 +1,44 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: auto-monitoring-alert-cron
+spec:
+  schedule: "*/5 * * * *"
+  concurrencyPolicy: "Forbid"
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      parallelism: 1
+      template:
+        metadata:
+          annotations:
+            sidecar.istio.io/inject: "false"
+        spec:
+          containers:
+          - name: auto-monitoring-alert-cron
+            image: 889552660975.dkr.ecr.us-east-1.amazonaws.com/auto-monitoring-alert:<TAGG>
+            imagePullPolicy: Always
+            command:
+              - /bin/bash
+              - -ce
+              - node crons/sedona-auto-monitoring.js
+            env:
+              - name: NODE_ENV
+                value: production
+              - name: DATABASE_PASSWORD
+                valueFrom:
+                  secretKeyRef:
+                    name: auto-monitoring-alert-credentials
+                    key: database-password
+              - name: DATABASE_PASSWORD_SEDONA
+                valueFrom:
+                  secretKeyRef:
+                    name: auto-monitoring-alert-credentials
+                    key: database-password-sedona
+              - name: JIRA_API_TOKEN
+                valueFrom:
+                  secretKeyRef:
+                    name: auto-monitoring-alert-credentials
+                    key: jira-api-token
+          restartPolicy: Never
